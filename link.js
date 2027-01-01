@@ -146,6 +146,21 @@ addEventListener('hashchange',()=>{const s=secretIn(location.hash);if(s)location
 const carOf=v=>({year:v.year,make:v.make,model:v.model,version:v.version,trim:v.trim,engine:v.engine});
 window.gloveboxHome={recalls:v=>gloveboxCars.recalls(carOf(v)),reports:(v,told)=>gloveboxCars.reports(carOf(v),told)};
 
+/* A code to scan (QR version 5, correction level M, mask 0: room for 84 letters). Returns rows of 0 and 1. web/test_link.py part 3 compares it with another maker. */
+const qr=text=>{const B=enc(text),N=37,D=86,E=24,bits=[],add=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push(v>>i&1)};if(B.length>84)return null;
+ add(4,4);add(B.length,8);for(const b of B)add(b,8);for(let i=0;i<4&&bits.length<D*8;i++)bits.push(0);while(bits.length%8)bits.push(0);
+ const d=[];for(let i=0;i<bits.length;i+=8)d.push(parseInt(bits.slice(i,i+8).join(''),2));for(let i=0;d.length<D;i++)d.push(i%2?17:236);
+ const X=[],L=[];for(let i=0,x=1;i<255;i++){X[i]=x;L[x]=i;x<<=1;if(x&256)x^=285}const mul=(a,b)=>a&&b?X[(L[a]+L[b])%255]:0;
+ let g=[1];for(let i=0;i<E;i++){const n=Array(g.length+1).fill(0);g.forEach((c,j)=>{n[j]^=c;n[j+1]^=mul(c,X[i])});g=n}
+ const fix=a=>{const r=[...a,...Array(E).fill(0)];for(let i=0;i<a.length;i++){const f=r[i];if(f)g.forEach((c,j)=>{r[i+j]^=mul(c,f)})}return r.slice(a.length)};
+ const P=[d.slice(0,43),d.slice(43)],Q=P.map(fix),out=[];for(let i=0;i<43;i++)out.push(P[0][i],P[1][i]);for(let i=0;i<E;i++)out.push(Q[0][i],Q[1][i]);
+ const M=Array.from({length:N},()=>Array(N).fill(null)),ring=(r,c,n)=>{for(let y=-n;y<=n;y++)for(let x=-n;x<=n;x++)if(M[r+y]&&r+y>=0&&c+x>=0&&c+x<N){const k=Math.max(Math.abs(x),Math.abs(y));M[r+y][c+x]=n===4?+(k!==2&&k!==4):+(k!==1)}};
+ for(let i=0;i<N;i++)M[6][i]=M[i][6]=+(i%2===0);ring(3,3,4);ring(3,N-4,4);ring(N-4,3,4);ring(30,30,2);
+ const F=0x5412,f=i=>F>>i&1;/* level M, mask 0 */for(let i=0;i<15;i++){if(i<6)M[i][8]=f(i);else if(i<8)M[i+1][8]=f(i);else if(i<9)M[8][7]=f(i);else M[8][14-i]=f(i);if(i<8)M[8][N-1-i]=f(i);else M[N-15+i][8]=f(i)}M[N-8][8]=1;
+ let k=0,up=true;for(let c=N-1;c>0;c-=2){if(c===6)c--;for(let i=0;i<N;i++){const r=up?N-1-i:i;for(const x of[c,c-1])if(M[r][x]===null){const b=k<out.length*8?out[k>>3]>>7-k%8&1:0;k++;M[r][x]=b^+((r+x)%2===0)}}up=!up}
+ return M};
+const qrPic=t=>{const M=qr(t);if(!M)return'';let p='';M.forEach((R,y)=>R.forEach((v,x)=>{if(v)p+=`M${x+4} ${y+4}h1v1h-1z`}));return`<svg viewBox="0 0 45 45" role="img" aria-label="Code to scan" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h45v45H0z"/><path fill="#000" d="${p}"/></svg>`};
+
 /* ---------- the private link, in the garage window and on the home page ---------- */
 const mine=()=>BASE+'#g-'+G.secret,MSG='My private Glovebox link. It opens my garage, so it is only for me.';
 const kept=()=>{if(!G.kept){G.kept=true;save().catch(()=>{})}paint()};
@@ -163,11 +178,13 @@ const build=()=>{
  $('demo').after(el(`<div class="in" id="nudge" hidden><section class="card n-link"><h2>Don’t lose your garage</h2><p>Save your private link somewhere safe, like your notes. It brings everything back if this device breaks, and opens your garage on your other ones.</p><div class="row"><button type="button" class="btn" data-l="copy">Copy my private link</button>${SEND}<button type="button" class="link" data-l="later">Later</button></div></section><section class="card n-off"><p><b>No connection to the online copy.</b> Your latest entries are saved on this device and go online by themselves.</p></section></div>`));
  document.querySelector('#d-cars .sh').append(el(`<section id="lk"><div class="lk-look" role="group" aria-label="Light or dark"><button type="button" data-l="look" data-look="light">Light</button><button type="button" data-l="look" data-look="dark">Dark</button><button type="button" data-l="look" data-look="">Same as my device</button></div><h2>Your private link</h2><p>Open it on your other phones and computers to see this same garage. If this device breaks, it brings everything back.</p><p><b>Keep it to yourself.</b> Anyone who has it can see and change your cars.</p>
   <div class="row"><button type="button" class="btn" data-l="copy">Copy my private link</button>${SEND}</div><p id="lk-s" role="status"></p>
+  <details id="lk-qr"><summary>Open it on my phone with a code</summary><div><p>Point your phone’s camera at this, then tap the link that shows up.</p><div id="lk-code"></div></div></details>
   ${installed?'':`<details id="lk-home"><summary>Put Glovebox on the home screen</summary><div>${apple?'<p>Keep this window open. Tap the Share button in Safari, then <b>Add to Home Screen</b>.</p><p class="dim">The icon opens your own garage, so don’t send this page to anyone while this window is open.</p>':'<button type="button" class="btn alt" data-l="install" id="lk-inst" hidden>Install Glovebox</button><p>You can also open your browser’s menu and choose <b>Add to Home screen</b> or <b>Install</b>.</p>'}</div></details>`}
   <details><summary>Give Glovebox to someone else</summary><div><p>This link opens an empty garage of their own. They can’t see yours.</p><button type="button" class="btn alt" data-l="app">Copy the link for others</button></div></details>
   <details><summary>Backup, and other garages</summary><div><button type="button" class="btn alt" data-l="backup">Save a backup file</button><label class="btn alt">Bring in a backup file<input type="file" class="gone" id="lk-file" accept=".json,application/json"></label><button type="button" class="btn alt" data-l="other">Open another garage with its link</button><button type="button" class="link" data-l="leave">Take my garage off this device</button><p class="err" id="lk-e" role="alert"></p></div></details></section>`));
  $('demoB').after(el('<button type="button" class="link" id="lk-have" data-l="other">I already have a garage</button>'));
  if(prompt&&$('lk-inst'))$('lk-inst').hidden=false;
+ $('lk-qr').addEventListener('toggle',e=>{$('lk-code').innerHTML=!e.target.open?'':cars(G)&&G.v?qrPic(mine()):'<p>The code is ready once you add a car and it is saved online.</p>'});$('d-cars').addEventListener('close',()=>{$('lk-qr').open=false});
  /* while the iPhone steps are open, the address is the private link, so the home screen icon opens this garage */
  if(apple&&$('lk-home')){const D=$('lk-home'),box=$('d-cars');let was=null;const set=()=>{const on=D.open&&box.open&&cars(G)&&G.v;if(on&&was===null){was=location.hash;history.replaceState(null,'','#g-'+G.secret)}else if(!on&&was!==null){history.replaceState(null,'',location.pathname+location.search+was);was=null;if(D.open)D.open=false}};D.addEventListener('toggle',set);box.addEventListener('close',set);new MutationObserver(set).observe(box,{attributes:true,attributeFilter:['open']})}
  new MutationObserver(()=>{if($('d-cars').open){$('lk-e').textContent='';paint();sync()}}).observe($('d-cars'),{attributes:true,attributeFilter:['open']});
@@ -192,6 +209,6 @@ const bringIn=async f=>{let o;try{o=JSON.parse(await f.text())}catch{}if(o?.glov
  for(const[p,d]of L)apply(p,'set',d);refresh();await save();later();return'The backup is in.'};
 
 /* for web/garage.py, which reads and changes a garage from the home computer */
-window.gloveboxLink={ready,dump:()=>Object.fromEntries(Object.keys(G.docs).filter(read).map(p=>[p,read(p)])),secret:()=>G.secret,async write(L){for(const[p,op,d]of L)apply(p,op,d);refresh();await save();await sync();return{online:!G.dirty,why:note.why}},state:()=>({v:G.v,dirty:G.dirty,kept:G.kept,why:note.why,n:Object.keys(G.docs).length}),sync,old:async n=>{const r=await call(G.secret,'&day='+n);return r.s===200?unpack(G.secret,r.d):null}};
+window.gloveboxLink={ready,qr,dump:()=>Object.fromEntries(Object.keys(G.docs).filter(read).map(p=>[p,read(p)])),secret:()=>G.secret,async write(L){for(const[p,op,d]of L)apply(p,op,d);refresh();await save();await sync();return{online:!G.dirty,why:note.why}},state:()=>({v:G.v,dirty:G.dirty,kept:G.kept,why:note.why,n:Object.keys(G.docs).length}),sync,old:async n=>{const r=await call(G.secret,'&day='+n);return r.s===200?unpack(G.secret,r.d):null}};
 if('serviceWorker'in navigator&&/^https:|^http:\/\/(127\.0\.0\.1|localhost)/.test(location.href))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
