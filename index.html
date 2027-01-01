@@ -7,8 +7,8 @@
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Glovebox"><meta name="theme-color" content="#121315">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="style.css?v=d844bb6073">
-<script src="link.js?v=71376fbde9"></script>
+<link rel="stylesheet" href="style.css?v=3e430ac60e">
+<script src="link.js?v=d301e0d222"></script>
 </head><body>
 <header id="bar"><button class="who" id="who" data-do="cars" hidden></button><nav id="nav" aria-label="Main" hidden></nav></header>
 <main id="main">
@@ -31,6 +31,7 @@
   <div class="in cols">
     <section id="next"></section>
     <aside>
+      <section id="fit" class="card" hidden></section>
       <section id="unk" class="card" hidden></section>
       <section id="own" class="card" hidden></section>
       <section id="spend" class="card"></section>
@@ -80,9 +81,17 @@
   </div>
 </div>
 
+<div id="parts" hidden>
+  <div class="top show"><div class="in"><div><h1>Parts and fluids</h1><p id="ptSub"></p><div class="row"><button class="btn ghost" data-do="edit" id="ptFix">Change car or engine</button></div></div><svg id="ptPic" viewBox="-14 0 488 196" aria-hidden="true"></svg></div></div>
+  <div id="ptL"></div>
+  <div class="in" id="ptEnd"></div>
+  <div id="ptBar" hidden></div>
+</div>
+
 <div id="car-view" hidden>
   <div class="top show"><div class="in"><div><h1 id="carName"></h1><p id="carSub"></p><button class="btn ghost" data-do="edit">Change car or color</button></div><svg id="carPic" viewBox="-14 0 488 196" aria-hidden="true"></svg></div></div>
   <div class="in">
+    <section id="carFit" hidden></section>
     <section><h2>In the glovebox</h2><div class="docs" id="papers"></div></section>
     <section><div class="row"><h2>Tires</h2><button class="link" data-do="tread">Measure tread</button></div><div class="tires" id="tires"></div></section>
     <section><div class="row"><h2>Brakes</h2><button class="link" data-do="pads">Measure pads</button></div><div class="brks" id="brakes"></div>
@@ -114,6 +123,7 @@
     <div class="f2" id="typeBox" hidden>
     <label>Year<input id="c-year" inputmode="numeric" maxlength="4" autocomplete="off"></label><label>Make<input id="c-make" list="makes" autocomplete="off"></label>
     <label>Model<input id="c-model" autocomplete="off"></label><label>Engine <small>optional</small><input id="c-engine" autocomplete="off" placeholder="2.5L 4-cylinder"></label></div>
+    <div id="knows" aria-live="polite" hidden></div>
     <button type="button" class="link" data-do="typeIt" id="typeB">Can't find it? Type it in</button><datalist id="makes"></datalist></fieldset>
   <fieldset data-step="1"><h2>Make it look like yours</h2>
     <div><span class="lab">Paint <b id="ptName"></b></span><div role="radiogroup" aria-label="Paint color" class="pts" id="pts"></div></div>
@@ -163,12 +173,14 @@
 <dialog id="d-item" aria-labelledby="i-t"><form class="sh" id="itemF" novalidate><div class="hd"><h2 id="i-t"></h2><button type="button" class="x" data-x aria-label="Close">×</button></div>
   <label id="i-nameL">Name<input id="i-name" autocomplete="off" placeholder="Power steering fluid"></label><p id="i-why"></p><dl class="spec two" id="i-st"></dl>
   <div class="row" id="i-act"><button type="button" class="btn grow" data-do="logItem">Log it</button><button type="button" class="btn alt" data-do="baseItem" id="i-base">Count from today</button><button type="button" class="btn alt" data-do="pads" id="i-pads">Measure pads</button></div>
+  <div class="need" id="i-need" hidden></div>
   <div class="how" id="i-how"></div>
   <div class="f2"><label>Every, miles<input id="i-mi" inputmode="numeric" autocomplete="off"></label><label>Or every, months<input id="i-mo" inputmode="numeric" autocomplete="off"></label></div><p class="dim"><small>Whichever comes first. Leave one blank if it doesn't apply.</small></p>
   <p class="err" id="i-err" role="alert"></p><div class="row"><button class="btn alt grow">Save schedule</button><button type="button" class="link" data-do="goneItem" id="i-gone">Remove</button></div></form></dialog>
 
 <dialog id="d-proj" aria-labelledby="pj-t"><div class="sh"><div class="hd"><h2 id="pj-t"></h2><button type="button" class="x" data-x aria-label="Close">×</button></div>
   <p id="pj-w"></p><dl class="spec two" id="pj-st"></dl><p id="pj-s"></p>
+  <div class="need" id="p-need" hidden></div>
   <div class="how" id="p-how"></div>
   <div class="heed"><span id="pj-bi"></span><p id="pj-b"></p></div>
   <div class="row"><button class="btn grow" data-do="logProj">Log it as done</button><button class="btn alt grow" data-do="planProj" id="pj-plan"></button></div><button class="link" data-do="dropProj" id="pj-del">Remove this project</button></div></dialog>
@@ -185,10 +197,13 @@
   <div id="pp-pic"></div><label class="btn alt" id="pp-add" hidden><span></span><input type="file" id="pp-file" class="gone" accept="image/jpeg,image/png,image/webp"></label><p class="dim" id="pp-n" role="status"></p>
   <label id="pp-dateL">Good until<input type="date" id="pp-date"></label><div class="row"><button class="btn grow">Save</button><button type="button" class="link" data-do="dropPic" id="pp-del">Remove photo</button></div></form></dialog>
 
+<dialog id="d-part" aria-labelledby="pa-t"><div class="sh"><div class="hd"><h2 id="pa-t"></h2><button type="button" class="x" data-x aria-label="Close">×</button></div><div id="pa-in"></div></div></dialog>
+<dialog id="d-buy" aria-labelledby="bu-t"><div class="sh"><div class="hd"><h2 id="bu-t">Shopping list</h2><button type="button" class="x" data-x aria-label="Close">×</button></div><div id="bu-in"></div></div></dialog>
+
 <dialog id="d-specs" aria-labelledby="t4"><form class="sh" id="specsF"><div class="hd"><h2 id="t4">Specs</h2><button type="button" class="x" data-x aria-label="Close">×</button></div><div class="f2" id="s-in"></div><button class="btn">Save specs</button></form></dialog>
 <dialog id="d-cars" aria-labelledby="t6"><div class="sh"><div class="hd"><h2 id="t6">Your garage</h2><button type="button" class="x" data-x aria-label="Close">×</button></div><div id="carsL"></div><button class="btn alt" data-do="add">Add another car</button></div></dialog>
 <dialog id="d-drop" aria-labelledby="dr-t" aria-describedby="dr-why"><div class="sh"><div class="hd"><h2 id="dr-t"></h2><button type="button" class="x" data-x aria-label="Close">×</button></div><div id="dr-pic"></div><p id="dr-why"></p><div class="row"><button type="button" class="btn alt grow" data-x>Keep it</button><button type="button" class="btn red grow" data-do="drop" id="dr-go">Delete car</button></div></div></dialog>
 <dialog id="d-look" aria-labelledby="t7"><div class="sh"><div class="hd"><h2 id="t7">What Claude found</h2><button type="button" class="x" data-x aria-label="Close">×</button></div><div id="lookL"></div><button class="btn" data-do="useLook">Use this schedule</button></div></dialog>
 <div id="toast" role="status" hidden></div><div id="tip" hidden></div>
-<script src="nhtsa.js?v=e42da7298b"></script><script src="art.js?v=78fb5a701c"></script><script src="jobs.js?v=1ae9d12ba0"></script><script src="faults.js?v=d14ef256cb"></script><script src="app.js?v=fd2466c0d8"></script>
+<script src="nhtsa.js?v=e42da7298b"></script><script src="art.js?v=607f21afc3"></script><script src="jobs.js?v=1ae9d12ba0"></script><script src="faults.js?v=d14ef256cb"></script><script src="parts.js?v=3c1de20ce3"></script><script src="app.js?v=af95d3a4be"></script>
 </body></html>

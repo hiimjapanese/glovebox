@@ -210,5 +210,7 @@ const bringIn=async f=>{let o;try{o=JSON.parse(await f.text())}catch{}if(o?.glov
 
 /* for web/garage.py, which reads and changes a garage from the home computer */
 window.gloveboxLink={ready,qr,dump:()=>Object.fromEntries(Object.keys(G.docs).filter(read).map(p=>[p,read(p)])),secret:()=>G.secret,async write(L){for(const[p,op,d]of L)apply(p,op,d);refresh();await save();await sync();return{online:!G.dirty,why:note.why}},state:()=>({v:G.v,dirty:G.dirty,kept:G.kept,why:note.why,n:Object.keys(G.docs).length}),sync,old:async n=>{const r=await call(G.secret,'&day='+n);return r.s===200?unpack(G.secret,r.d):null}};
-if('serviceWorker'in navigator&&/^https:|^http:\/\/(127\.0\.0\.1|localhost)/.test(location.href))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker'in navigator&&/^https:|^http:\/\/(127\.0\.0\.1|localhost)/.test(location.href)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+ /* on the very first visit the parts list arrives before the offline copy is ready: ask for it again, so that is kept too */
+ navigator.serviceWorker.addEventListener('controllerchange',()=>setTimeout(()=>{for(const e of performance.getEntriesByType('resource'))if(e.name.includes('/parts/'))fetch(e.name).catch(()=>{})},1500))}
 }
