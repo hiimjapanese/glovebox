@@ -85,7 +85,8 @@ const of=(v,F)=>{const y=+v.year,M0=F?.m||{},want=nz(v.model),name=M0[v.model]?v
  const srcOf=f=>f>=0&&F.src[f]?F.src[f]:null;
  const add=(k,C,mk,src)=>{if(!C?.length)return;const o=C.map(g=>({...mk(g.v,g),key:keyOf(g.v),left:g.left.join('; ')})),p={k,n:NAMES[k],...o[0],src,opts:o.length>1?o:null,all:C.picked?C.all.map(g=>({...mk(g.v,g),key:keyOf(g.v),left:g.left.join('; ')})):null};
   if(p.opts){const u=[...new Set(o.map(x=>x.val))];p.val=or([...new Set(u.flatMap(x=>x.split(/, | or /)))].length<u.length+3&&k!=='trans'?[...new Set(u.flatMap(x=>x.split(/, | or /)))]:u);if(u.length>3||p.val.length>64)p.val=u.length+' possible';p.sub=o.every(x=>x.sub===o[0].sub)?o[0].sub:'';p.ask=u.length>1;p.note=(o[0].note||[]).filter(n=>o.every(x=>x.note?.includes(n)));if(!p.ask){p.opts=null;p.note=[...new Set(o.flatMap(x=>x.note||[]))]}}
-  if(!p.opts&&!p.all)p.when=when(C[0]).filter(w=>!(p.sub||'').includes(w)).join('. ');
+  /* several rows can end in one answer: only what all of them say goes for it */
+  if(!p.opts&&!p.all)p.when=C.map(when).reduce((a,b)=>a.filter(w=>b.includes(w))).filter(w=>!(p.sub||'').includes(w)).join('. ');
   P[k]=p};
  /* oil, and the other things from the carmaker */
  const O=rows('o'),C0=rows('c'),two=x=>({sure:x.s,src:srcOf(x.f)});
