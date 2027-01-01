@@ -1,0 +1,10 @@
+{"v":["","BST edition","Dual Motor","Dual Motor Perf Pack","Dual Motor Performance Pack","Single Motor","Long Range Dual Motor","Long Range Dual Motor Performance Pack","Long Range Single Motor","Long Range Dual Motor Performance"],
+"e":[["2.0L 4-cylinder turbo supercharged plug-in hybrid","hybrid"],["Electric","ev"]],
+"t":["8-speed automatic","Single-speed"],
+"d":["AWD","FWD","RWD"],
+"m":{
+"1":{"b":"sedan","r":[[0,0,0,0,2020,2021]]},
+"2":{"b":"sedan","r":[[0,1,1,0,2021,2021],[1,1,1,0,2023,2023],[2,1,1,0,2022,2025],[3,1,1,0,2023,2023],[4,1,1,0,2024,2025],[5,1,1,1,2022,2023],[5,1,1,2,2024,2025]]},
+"3":{"b":"suv","r":[[6,1,1,0,2025,2026],[7,1,1,0,2025,2026],[8,1,1,2,2025,2026]]},
+"4":{"b":"suv","r":[[6,1,1,0,2025,2026],[9,1,1,0,2026,2026],[8,1,1,2,2025,2026]]}
+}}

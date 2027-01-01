@@ -1,0 +1,8 @@
+{"v":[""],
+"e":[["2.9L 6-cylinder","gas"],["2.3L 4-cylinder turbo","gas"]],
+"t":["4-speed automatic","5-speed manual","3-speed automatic"],
+"d":["RWD"],
+"m":{
+"Scorpio":{"b":"sedan","r":[[0,0,0,0,1988,1989],[0,0,1,0,1988,1989]]},
+"XR4Ti":{"b":"sedan","r":[[0,1,2,0,1985,1989],[0,1,1,0,1985,1989]]}
+}}

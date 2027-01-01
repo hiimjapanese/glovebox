@@ -1,0 +1,8 @@
+{"v":["","GT"],
+"e":[["1.5L 3-cylinder turbo plug-in hybrid","hybrid"],["2.0L 4-cylinder turbo plug-in hybrid","hybrid"]],
+"t":["Single-speed"],
+"d":["RWD"],
+"m":{
+"GS-6":{"b":"sedan","r":[[0,0,0,0,2021,2021]]},
+"Revero":{"b":"sedan","r":[[0,1,0,0,2018,2019],[1,0,0,0,2020,2020]]}
+}}

@@ -1,0 +1,11 @@
+{"v":["","Pur Sport","Super Sport","R"],
+"e":[["8.0L 16-cylinder turbo","gas"],["Electric","ev"]],
+"t":["7-speed dual-clutch or automated manual","Single-speed","6-speed automatic","7-speed automatic"],
+"d":["AWD","4WD","4WD or AWD"],
+"m":{
+"Chiron":{"b":"coupe","r":[[0,0,0,0,2018,2023],[1,0,0,0,2021,2023],[2,0,0,0,2022,2024]]},
+"Divo":{"b":"coupe","r":[[0,0,0,0,2020,2020]]},
+"Mistral":{"b":"coupe","r":[[0,0,0,0,2025,2025]]},
+"Nevera":{"b":"coupe","r":[[0,1,1,1,2024,2025],[3,1,1,1,2025,2026]]},
+"Veyron":{"b":"coupe","r":[[0,0,2,2,2006,2006,2008,2008],[0,0,3,0,2010,2012],[0,0,0,0,2013,2015]]}
+}}

@@ -1,0 +1,10 @@
+{"v":[""],
+"e":[["2.5L 4-cylinder","gas"],["4.2L 6-cylinder","gas"]],
+"t":["3-speed automatic"],
+"d":["2WD","RWD"],
+"m":{
+"DJ Po Vehicle":{"b":"suv","r":[[0,0,0,0,1984,1984]]},
+"FJ8c Post Office":{"b":"suv","r":[[0,1,0,0,1984,1984]]},
+"Post Office DJ5":{"b":"suv","r":[[0,0,0,1,1985,1985]]},
+"Post Office DJ8":{"b":"suv","r":[[0,1,0,1,1985,1985]]}
+}}

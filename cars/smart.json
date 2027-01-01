@@ -1,0 +1,7 @@
+{"v":["EQ","cabriolet","convertible","coupe","electric drive cabriolet","electric drive convertible","electric drive coupe"],
+"e":[["Electric","ev"],["0.9L 3-cylinder turbo","gas"],["1.0L 3-cylinder","gas"]],
+"t":["Single-speed","5-speed manual","6-speed dual-clutch or automated manual","5-speed dual-clutch or automated manual","5-speed automatic"],
+"d":["RWD"],
+"m":{
+"fortwo":{"b":"coupe","r":[[0,0,0,0,2019,2019],[1,1,1,0,2017,2017],[1,1,2,0,2017,2017],[1,2,3,0,2010,2015],[2,2,4,0,2008,2008],[2,2,3,0,2009,2009],[3,1,1,0,2016,2017],[3,1,2,0,2016,2017],[3,2,4,0,2008,2008],[3,2,3,0,2009,2015],[4,0,0,0,2011,2011],[5,0,0,0,2013,2018],[6,0,0,0,2011,2011,2013,2018]]}
+}}
